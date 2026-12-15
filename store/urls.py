@@ -13,7 +13,10 @@ from .views import (
     OrderDetailView,
     MyOrderListView,
     PaystackWebhookView,
+    PreorderListView,
     # Admin
+    AdminPreorderListView,
+    AdminPreorderDetailView,
     AdminStatsView,
     AdminProductListView,
     AdminProductDetailView,
@@ -55,8 +58,13 @@ urlpatterns = [
     # Payments
     path("payments/webhook/", PaystackWebhookView.as_view(), name="paystack-webhook"),
 
+    # Pre-orders
+    path("preorders/", PreorderListView.as_view(), name="preorder-list"),
+
     # Admin API
     path("admin/stats/", AdminStatsView.as_view(), name="admin-stats"),
+    path("admin/preorders/", AdminPreorderListView.as_view(), name="admin-preorder-list"),
+    path("admin/preorders/<int:pk>/", AdminPreorderDetailView.as_view(), name="admin-preorder-detail"),
     path("admin/products/", AdminProductListView.as_view(), name="admin-product-list"),
     path("admin/products/<slug:slug>/", AdminProductDetailView.as_view(), name="admin-product-detail"),
     path("admin/products/<slug:slug>/image/", AdminProductImageView.as_view(), name="admin-product-image"),

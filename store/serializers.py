@@ -6,7 +6,7 @@ import urllib.request
 import urllib.error
 from django.conf import settings as django_settings
 from rest_framework import serializers
-from .models import Category, Brand, Product, ProductSpec, Review, Order, OrderItem, PendingTransaction
+from .models import Category, Brand, Product, ProductSpec, Review, Order, OrderItem, PendingTransaction, PreorderItem
 
 
 class BrandSerializer(serializers.ModelSerializer):
@@ -328,6 +328,22 @@ class AdminOrderSerializer(serializers.ModelSerializer):
             "items", "created_at",
             "confirmed_at", "dispatched_at", "delivered_at",
         ]
+
+
+class PreorderItemSerializer(serializers.ModelSerializer):
+    """Public listing + admin create/update (accepts multipart so the image
+    can be sent in the same request)."""
+
+    class Meta:
+        model = PreorderItem
+        fields = ["id", "name", "image", "description", "price", "is_visible", "created_at"]
+        read_only_fields = ["id", "created_at"]
+        # Multipart treats a missing boolean as an unchecked box (False);
+        # an explicit default keeps new items visible unless told otherwise.
+        extra_kwargs = {"is_visible": {"default": True}}
+
+    def validate_name(self, value):
+        return value.strip()
 
 
 class AdminPendingTransactionSerializer(serializers.ModelSerializer):

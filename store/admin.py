@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Category, Brand, Product, ProductSpec, Review, Order, OrderItem, PendingTransaction
+from .models import Category, Brand, Product, ProductSpec, Review, Order, OrderItem, PendingTransaction, PreorderItem
 
 
 @admin.register(Category)
@@ -57,6 +57,14 @@ class OrderAdmin(admin.ModelAdmin):
     readonly_fields = ["reference", "payment_status", "subtotal", "delivery_fee", "total",
                        "confirmed_at", "dispatched_at", "delivered_at", "created_at"]
     inlines = [OrderItemInline]
+
+
+@admin.register(PreorderItem)
+class PreorderItemAdmin(admin.ModelAdmin):
+    list_display = ["name", "price", "is_visible", "created_at"]
+    list_filter = ["is_visible"]
+    list_editable = ["price", "is_visible"]
+    search_fields = ["name"]
 
 
 @admin.register(PendingTransaction)

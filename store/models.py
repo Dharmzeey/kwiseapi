@@ -259,6 +259,28 @@ class OrderItem(models.Model):
         return self.unit_price * self.quantity
 
 
+class PreorderItem(models.Model):
+    """
+    An item being shipped in from Canada that customers can pre-order.
+    Deliberately minimal — no category/brand/specs. Payment and arrangements
+    happen over WhatsApp with the owner, not through the site checkout.
+    """
+    name = models.CharField(max_length=200)
+    image = models.ImageField(upload_to="preorders/", blank=True, null=True)
+    description = models.TextField(blank=True)
+    price = models.PositiveIntegerField()  # in Naira
+    is_visible = models.BooleanField(default=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return self.name
+
+
 class PendingTransaction(models.Model):
     """
     Holds cart + delivery data while the user is on the Paystack payment page.

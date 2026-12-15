@@ -83,3 +83,9 @@ def revalidate_on_product_save(sender, instance, **kwargs):
 def revalidate_on_product_delete(sender, instance, **kwargs):
     paths = ["/", f"/category/{instance.category.slug}", "/offers"]
     _revalidate_paths(paths)
+
+
+@receiver(post_save, sender="store.PreorderItem")
+@receiver(post_delete, sender="store.PreorderItem")
+def revalidate_on_preorder_change(sender, instance, **kwargs):
+    _revalidate_paths(["/preorder"])

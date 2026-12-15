@@ -24,8 +24,9 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from django.db.models import Q, Sum, F
 
-from .models import Category, Brand, Product, ProductSpec, Order, OrderItem, PendingTransaction, Review
+from .models import Category, Brand, Product, ProductSpec, Order, OrderItem, PendingTransaction, Review, PreorderItem
 from .serializers import (
+    PreorderItemSerializer,
     CategorySerializer,
     CategoryWriteSerializer,
     BrandSerializer,
@@ -593,6 +594,40 @@ class AdminPendingTransactionListView(ListAPIView):
 
     def get_queryset(self):
         return PendingTransaction.objects.order_by("-created_at")
+
+
+# ── Pre-orders (items shipping in from Canada) ────────────────────────────────
+
+class PreorderListView(ListAPIView):
+    """GET /api/preorders/ — visible pre-order items, newest first."""
+    serializer_class = PreorderItemSerializer
+    permission_classes = [AllowAny]
+    pagination_class = None
+    queryset = PreorderItem.objects.filter(is_visible=True)
+
+
+class AdminPreorderListView(ListCreateAPIView):
+    """GET /api/admin/preorders/   POST /api/admin/preorders/ (multipart)"""
+    serializer_class = PreorderItemSerializer
+    permission_classes = [IsSuperUser]
+    pagination_class = None
+    queryset = PreorderItem.objects.all()
+
+
+class AdminPreorderDetailView(RetrieveUpdateDestroyAPIView):
+    """GET / PATCH / DELETE /api/admin/preorders/<pk>/
+
+    PATCH accepts multipart; send remove_image=1 to clear the image.
+    """
+    serializer_class = PreorderItemSerializer
+    permission_classes = [IsSuperUser]
+    queryset = PreorderItem.objects.all()
+
+    def perform_update(self, serializer):
+        item = serializer.save()
+        if self.request.data.get("remove_image") == "1" and "image" not in self.request.FILES and item.image:
+            item.image = None
+            item.save(update_fields=["image", "updated_at"])
 
 
 # ── Admin: Category CRUD ──────────────────────────────────────────────────────
